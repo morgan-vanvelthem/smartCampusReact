@@ -19,10 +19,13 @@ ARG GROUP_NAME
 ARG GROUP_ID
 
 # Create system user to run Composer and PHP Commands
-RUN if [ ! -z ${USER_NAME} ] && [ ! -z ${GROUP_NAME} ] && [ ${USER_ID:-0} -ne 0 ] && [ ${GROUP_ID:-0} -ne 0 ] ; then \
-    useradd -G www-data,root -u $USER_ID -d /home/$USER_NAME $USER_NAME && \
-    mkdir -p /home/$USER_NAME/.composer  && \
-    chown -Rf ${USER_NAME}:${GROUP_NAME} /home/$USER_NAME  && \
+RUN if [ -n "${USER_NAME}" ] && [ -n "${GROUP_NAME}" ] && [ "${USER_ID:-0}" -ne 0 ] && [ "${GROUP_ID:-0}" -ne 0 ] ; then \
+    addgroup -g $GROUP_ID $GROUP_NAME && \
+    adduser -D -u $USER_ID -G $GROUP_NAME -h /home/$USER_NAME $USER_NAME && \
+    adduser $USER_NAME www-data && \
+    adduser $USER_NAME root && \
+    mkdir -p /home/$USER_NAME/.composer && \
+    chown -Rf ${USER_NAME}:${GROUP_NAME} /home/$USER_NAME && \
     chown -R ${USER_NAME}:${GROUP_NAME} /app \
     ; fi
 
