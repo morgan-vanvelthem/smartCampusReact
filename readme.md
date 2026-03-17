@@ -58,10 +58,6 @@ _Par exemple pour l'équipe 1 du groupe de TP X1, le groupe est :_ `2024-2025-BU
 
 Le membre de l'équipe qui a réalisé le fork, doit cloner ce nouveau dépôt sur son poste de travail 
 
-⚠️ **Si vous êtes sous Linux**  
-> Avant de démarrer la stack, il faut renseigner les variables qui se trouvent dans le fichier `.env` à la racine du dépôt     
-> Vous pouvez obtenir l'id de votre user (et de son groupe) en lançant la commande `id -u ${USER}` dans un terminal
-
 ### 3. Démarrer la stack du projet 
 
 Dans un terminal positionné dans le dossier de la stack du projet : 
