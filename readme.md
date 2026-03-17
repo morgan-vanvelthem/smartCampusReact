@@ -112,7 +112,7 @@ Si vous souhaitez ajouter des dépendances :
 - on se connecte au conteneur associé su service `sae4app` 
 
 ```bash
-docker compose exec sae4app bash
+docker compose exec sae4app sh
 ```
 - après connexion, on doit être dans `/app`, vérifier 
 
