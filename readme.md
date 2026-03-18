@@ -197,3 +197,112 @@ Projet Api-Platform pour le backend
 
 #### sae4app
 Projet react pour le fontend 
+
+
+
+
+
+
+# Organisation Git
+
+## 1. Convention de branches : Gitflow simplifié
+
+Nous utilisons un modèle de branches inspiré de **Gitflow** pour organiser notre travail.
+
+### Branches principales
+
+| Branche | Rôle |
+|---------|------|
+| `main` | Code **stabilisé et déployé** en production. On ne push jamais directement dessus. |
+| `develop` | Branche principale de développement. On y fusionne toutes les features une fois validées. |
+
+### Branches temporaires
+
+| Branche | Rôle | Exemple |
+|---------|------|---------|
+| `feature/<nom>` | Développement d'une nouvelle fonctionnalité. On y fait également les tests. | `feature/login-page` |
+| `bugfix/<nom>` | Correction d'un bug identifié sur `develop`. | `bugfix/navbar-responsive` |
+| `release/<version>` | Préparation d'une version stable avant déploiement. | `release/1.2.0` |
+| `hotfix/<nom>` | Correction **rapide** d'un bug directement sur `main` (production). | `hotfix/fix-crash-home` |
+
+### Workflow général
+
+```
+main ← release ← develop ← feature/mon-feature
+                  develop ← bugfix/mon-fix
+main ← hotfix/mon-hotfix
+```
+
+1. Créer sa branche `feature/` ou `bugfix/` à partir de `develop`.
+2. Travailler et commiter dessus.
+3. Ouvrir une **Pull Request** vers `develop` une fois terminé.
+4. Après review et merge, supprimer la branche.
+
+---
+
+## 2. Conventions de commit
+
+Tous les messages de commit doivent suivre le format suivant :
+
+```
+type(scope): message
+```
+
+### Détail du format
+
+- **`type`** — Nature du changement (voir tableau ci-dessous)
+- **`scope`** *(optionnel)* — Partie du projet / fichier concerné (ex : `index.html.twig`, `Repository.php`)
+- **`message`** — Description courte, **à l'impératif**, claire et concise. **En français.**
+
+### Types de commit
+
+| Type | Quand l'utiliser | Exemple |
+|------|-----------------|---------|
+| `feat` | Nouvelle fonctionnalité | `feat(ui): ajout dark mode toggle` |
+| `fix` | Correction d'un bug | `fix(api): gestion réponse vide` |
+| `docs` | Documentation modifiée | `docs(readme): mise à jour guide install` |
+| `style` | Changement visuel, indentation, CSS | `style(header): ajuster le padding` |
+| `refactor` | Réécriture sans ajout de fonctionnalité | `refactor(auth): simplifier logique login` |
+| `test` | Ajout ou modification de tests | `test(api): ajouter cas erreur manquant` |
+| `chore` | Tâche technique sans impact direct | `chore(deps): mise à jour dépendances` |
+
+### Exemples concrets
+
+```bash
+# Kolan vient de finir la fonctionnalité "Consulter la page d'accueil"
+# Fichiers modifiés : pageAccueil.html.twig et pageAccueil.css
+git commit -m "feat(pageAccueil.html.twig/pageAccueil.css): consulter la page d'accueil"
+
+# Modification du style d'un fichier
+git commit -m "style(index.html.twig): modification couleur arrière plan"
+
+# Correction d'un bug
+git commit -m "fix(navbar): corriger l'affichage responsive"
+```
+
+---
+
+## 3. Pull Requests (PR)
+
+Chaque membre de l'équipe doit respecter les règles suivantes :
+
+- **Créer une PR** vers `develop` à la fin de chaque feature ou bugfix.
+- **Décrire clairement** ce que fait la PR (contexte, changements, tests effectués).
+- **Au moins une relecture** par un autre membre de l'équipe avant le merge.
+- **Relire les PR des autres** pour comprendre le travail de chacun et maintenir la cohérence du code.
+
+### Bonnes pratiques PR
+
+- Garder les PR **courtes et ciblées** (une fonctionnalité = une PR).
+- Répondre aux commentaires de review rapidement.
+- Ne jamais merge sa propre PR sans validation.
+
+---
+
+## Récapitulatif rapide
+
+```
+Branche :   feature/nom-de-la-feature
+Commit  :   feat(scope): description à l'impératif en français
+PR      :   vers develop → review obligatoire → merge
+```
