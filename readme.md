@@ -202,7 +202,6 @@ Projet react pour le fontend
 
 
 
-
 # Organisation Git
 
 ## 1. Convention de branches : Gitflow simplifié
@@ -222,25 +221,41 @@ Nous utilisons un modèle de branches inspiré de **Gitflow** pour organiser not
 |---------|------|---------|
 | `feature/<nom>` | Développement d'une nouvelle fonctionnalité. On y fait également les tests. | `feature/login-page` |
 | `bugfix/<nom>` | Correction d'un bug identifié sur `develop`. | `bugfix/navbar-responsive` |
-| `release/<version>` | Préparation d'une version stable avant déploiement. | `release/1.2.0` |
 | `hotfix/<nom>` | Correction **rapide** d'un bug directement sur `main` (production). | `hotfix/fix-crash-home` |
 
 ### Workflow général
 
 ```
-main ← release ← develop ← feature/mon-feature
-                  develop ← bugfix/mon-fix
+main ← develop ← feature/mon-feature
+         develop ← bugfix/mon-fix
 main ← hotfix/mon-hotfix
 ```
 
 1. Créer sa branche `feature/` ou `bugfix/` à partir de `develop`.
 2. Travailler et commiter dessus.
-3. Ouvrir une **Pull Request** vers `develop` une fois terminé.
+3. Ouvrir une **Merge Request** vers `develop` une fois terminé.
 4. Après review et merge, supprimer la branche.
 
 ---
 
-## 2. Conventions de commit
+## 2. Étiquettes (Labels) sur les branches
+
+Chaque branche doit être associée à une **étiquette** pour faciliter le suivi et l'organisation du projet. Appliquez les labels correspondants lors de la création de vos Merge Requests :
+
+| Étiquette | Utilisation |
+|-----------|-------------|
+| `feature` | Nouvelle fonctionnalité en cours de développement |
+| `bugfix` | Correction de bug sur `develop` |
+| `hotfix` | Correction urgente sur `main` |
+| `en cours` | Travail en cours, pas encore prêt pour review |
+| `à review` | Prêt à être relu par un autre membre |
+| `validé` | Relu et approuvé, prêt à être mergé |
+
+Pensez à **mettre à jour l'étiquette** au fur et à mesure de l'avancement (ex : `en cours` → `à review` → `validé`).
+
+---
+
+## 3. Conventions de commit
 
 Tous les messages de commit doivent suivre le format suivant :
 
@@ -282,20 +297,21 @@ git commit -m "fix(navbar): corriger l'affichage responsive"
 
 ---
 
-## 3. Pull Requests (PR)
+## 4. Merge Requests (MR)
 
 Chaque membre de l'équipe doit respecter les règles suivantes :
 
-- **Créer une PR** vers `develop` à la fin de chaque feature ou bugfix.
-- **Décrire clairement** ce que fait la PR (contexte, changements, tests effectués).
+- **Créer une MR** vers `develop` à la fin de chaque feature ou bugfix.
+- **Décrire clairement** ce que fait la MR (contexte, changements, tests effectués).
+- **Ajouter les étiquettes** correspondantes à la MR.
 - **Au moins une relecture** par un autre membre de l'équipe avant le merge.
-- **Relire les PR des autres** pour comprendre le travail de chacun et maintenir la cohérence du code.
+- **Relire les MR des autres** pour comprendre le travail de chacun et maintenir la cohérence du code.
 
-### Bonnes pratiques PR
+### Bonnes pratiques MR
 
-- Garder les PR **courtes et ciblées** (une fonctionnalité = une PR).
+- Garder les MR **courtes et ciblées** (une fonctionnalité = une MR).
 - Répondre aux commentaires de review rapidement.
-- Ne jamais merge sa propre PR sans validation.
+- Ne jamais merge sa propre MR sans validation.
 
 ---
 
@@ -303,6 +319,7 @@ Chaque membre de l'équipe doit respecter les règles suivantes :
 
 ```
 Branche :   feature/nom-de-la-feature
+Labels  :   feature → en cours → à review → validé
 Commit  :   feat(scope): description à l'impératif en français
-PR      :   vers develop → review obligatoire → merge
+MR      :   vers develop → étiquettes → review obligatoire → merge
 ```
