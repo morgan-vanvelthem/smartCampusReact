@@ -8,10 +8,13 @@ import Dashboard from './pages/Dashboard';
 import CmAlertes from './pages/CmAlertes';
 import Seuils from './pages/Seuils';
 
+import Header from './components/layout/Header';
+
 function App() {
   return (
     <Router>
       {/* header plus tard */}
+      <Header />
       
       <Routes>
         <Route path="/" element={<Accueil />} />
