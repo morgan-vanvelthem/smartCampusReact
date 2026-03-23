@@ -1,325 +1,427 @@
-<h1>Stack de développement Api-Platform-React-Mariadb de la SAE4</h1>
+# 🌿 Smart Campus — Monitoring Énergétique
 
-**Contenu :**
+Application web de monitoring énergétique pour le bâtiment Informatique de l'IUT de La Rochelle.  
+Stack : **API Platform** (Symfony) + **React** (Vite) + **MariaDB** — orchestrée via **Docker Compose**.
+
+---
+
+## Table des matières
 
 - [Prérequis](#prérequis)
-- [Démarrage](#démarrage)
-  - [1. Forker le modèle de stack](#1-forker-le-modèle-de-stack)
-  - [2. Cloner la stack du projet](#2-cloner-la-stack-du-projet)
-  - [3. Démarrer la stack du projet](#3-démarrer-la-stack-du-projet)
-- [Initialiser le service Api-Platform `sae4api`](#initialiser-le-service-api-platform-sae4api)
-- [Initialiser le service React `sae4app`](#initialiser-le-service-react-sae4app)
-- [Partager le projet](#partager-le-projet)
-- [Contenu de la docker stack](#contenu-de-la-docker-stack)
-  - [fichier .env](#fichier-env)
-  - [Fichier .gitignore](#fichier-gitignore)
-  - [dossier build](#dossier-build)
-    - [database](#database)
-    - [nginx](#nginx)
-    - [api](#api)
-    - [sae4app](#sae4app)
+- [Démarrage rapide](#démarrage-rapide)
+- [Services de la stack](#services-de-la-stack)
+- [Architecture du projet](#architecture-du-projet)
+  - [Entités](#entités)
+  - [Backend — sae4api](#backend--sae4api)
+  - [Frontend — sae4app](#frontend--sae4app)
+  - [Endpoints API](#endpoints-api)
+  - [Routes React](#routes-react)
+- [Flux de données](#flux-de-données)
+- [Organisation Git](#organisation-git)
+  - [Convention de branches](#convention-de-branches)
+  - [Conventions de commit](#conventions-de-commit)
+  - [Merge Requests](#merge-requests)
 
+---
 
 ## Prérequis
 
-Sur votre machine Mac, Windows ou Linux :
+- **Docker** 20.20+ et **Docker Compose** (Docker Desktop couvre les deux)
+- Un éditeur/IDE (PHPStorm recommandé — licence gratuite avec email étudiant)
+- Un terminal
+- Optionnel : une [clé SSH](https://forge.iut-larochelle.fr/help/ssh/index#generate-an-ssh-key-pair) configurée sur [votre compte GitLab](https://forge.iut-larochelle.fr/help/ssh/index#add-an-ssh-key-to-your-gitlab-account)
 
-- Docker 20.20 au moins
-- (Docker) Compose  
-  (Installer Docker Desktop satisfait ces deux pré-requis)
-- Un éditeur de texte ou un IDE
-- L'accès à un terminal
+---
 
-De manière optionnelle, mais fortement recommandée :
+## Démarrage rapide
 
-- Une [clé SSH](https://forge.iut-larochelle.fr/help/ssh/index#generate-an-ssh-key-pair) active sur votre machine
-  (perso) et [ajoutée dans votre compte gitlab](https://forge.iut-larochelle.fr/help/ssh/index#add-an-ssh-key-to-your-gitlab-account) :  
-  elle vous permettra de ne pas taper votre mot de passe en permanence.
-- PHPStorm  
-  _Votre email étudiant vous permet de bénéficier d'une licence complète de 12 mois pour tous les produits JetBrains_  
-  ...Mais vous pouvez bien sûr utiliser l'IDE de votre choix.
+### 1. Forker et cloner
 
-## Démarrage
+Un seul membre de l'équipe fork le dépôt modèle dans le groupe GitLab de l'équipe, puis le clone :
 
-### 1. Forker le modèle de stack
-
-**UN.E SEUL.E** des développeuses/développeurs de votre équipe va **fork** le présent dépôt, pour en créer un nouveau, 
-dans le groupe correspondant à votre équipe :  
-_Par exemple pour l'équipe 1 du groupe de TP X1, le groupe est :_ `2024-2025-BUT-INFO2-A-SAE34/K1/K11`
-
-<div align="center" ><img src="stack_sae4_img_fork.png" width=500/></div>
-
-**Remarque** : 
->Il n'est pas nécessaire de conserver le lien avec le modèle de stack, vous pouvez donc aller dans  
-> Settings > General > Advanced (dans Gitlab) pour supprimer le "Fork relationship" de votre projet
-
-
-### 2. Cloner la stack du projet 
-
-Le membre de l'équipe qui a réalisé le fork, doit cloner ce nouveau dépôt sur son poste de travail 
-
-### 3. Démarrer la stack du projet 
-
-Dans un terminal positionné dans le dossier de la stack du projet : 
-
-- démarrer la stack    
+```bash
+git clone git@forge.iut-larochelle.fr:<groupe>/<projet>.git
+cd <projet>
 ```
+
+> Vous pouvez supprimer le lien de fork dans **Settings > General > Advanced > Remove fork relationship**.
+
+### 2. Démarrer la stack
+
+```bash
 docker compose up --build
 ```
 
-- inspecter l'état des services 
-```
+Vérifier l'état des services :
+
+```bash
 docker compose ps
 ```
 
-## Initialiser le service Api-Platform `sae4api`
-
-Un projet Api-Platform, créé via la commande : 
-```bash 
-composer create-project symfony/skeleton:"6.4.*" sae4api
-```
-**est déjà disponible dans le dossier sae4api du dépôt**.
-
-Si vous souhaitez ajouter des dépendances : 
-
-- on se connecte au conteneur associé su service `sae4api` 
+### 3. Initialiser le backend (API Platform)
 
 ```bash
 docker compose exec sae4api sh
-```
-- après connexion, on doit être dans `/app`, vérifier 
-
-- installer les dépendances 
-
-```bash
-cd /sae4api 
+cd /sae4api
 composer install
 ```
 
-- vérifier l'exécution du service `sae4api` : [http://localhost:8000](http://localhost:8000)
+Vérification : [http://localhost:8000](http://localhost:8000)
 
-
-## Initialiser le service React `sae4app`
-
-Un projet react, créé via Vite par défaut est déjà disponible dans le dossier `sae4app` du dépôt.
-
-Si vous souhaitez ajouter des dépendances : 
-
-- on se connecte au conteneur associé su service `sae4app` 
+### 4. Initialiser le frontend (React)
 
 ```bash
 docker compose exec sae4app sh
-```
-- après connexion, on doit être dans `/app`, vérifier 
-
-- installer les dépendances 
-
-```bash
-npm install <nom-de-la-dépendance> # pour une dépendance de développement
+npm install
 ```
 
-- vérifier l'exécution du service `sae4app` : [http://localhost:5173](http://localhost:5173)
+Vérification : [http://localhost:5173](http://localhost:5173)
 
-**Remarque**       
-Si le projet React `sae4app` ne démarre pas, dans ce cas contactez votre Tonton DEV. 
+### 5. Partager le projet
 
-## Partager le projet
+Après vérification, commit et push. Déclarer tous les membres avec le rôle **Developer** dans GitLab. Chaque membre clone et lance `docker compose up --build`.
 
-À ce stade, les services `sae4api` et `sae4app` sont créés et démarrés, autrement dit fonctionnels, alors : 
-- on fait `commit` et `push` pour partager avec les autres membres de l'équipe
-- on déclare tout les membres de l'équipe dans le dépôt du projet avec le rôle `Developer` (si ce n'est pas déjà fait :-))
-- chaque membre de l'équipe peut alors 
-  - cloner ce nouveau dépôt sur son poste de travail 
-  - démarrer toute la stack docker du projet 
+---
 
+## Services de la stack
 
-## Contenu de la docker stack 
 ```
 .
-├── .env
+├── build/
+│   ├── database/       ← MariaDB 10.10.2 (registry IUT)
+│   ├── nginx/          ← Nginx 1.28 (registry IUT)
+│   ├── sae4api/        ← PHP / API Platform
+│   └── sae4app/        ← Node / React Vite
+├── sae4api/            ← Code source backend
+├── sae4app/            ← Code source frontend
+├── .env                ← Variables d'environnement (Linux uniquement)
 ├── .gitignore
-├── build
-│   ├── database
-│   │   ├── Dockerfile
-│   │   └── myconf.cnf
-│   ├── nginx
-│   │   ├── Dockerfile
-│   │   └── default.conf
-│   └── sae4api
-│   │   ├── Dockerfile
-│   │   └── default.ini
-│   └── sae4app
-│       └── Dockerfile
-├── sae4api
-├── sae4app      
-└── compose.yml
+├── .gitlab-ci.yml
+├── compose.yml
+└── README.md
 ```
 
-### fichier .env 
-Ce fichier déclare des variables d'environnement.    
-Ces variables définissent l'utilisateur qui exécute la stack docker.     
-On définit les valeurs de ces variables uniquement si on est sous **LINUX**.     
-Par défaut, ces variables sont commentées. 
+**Note `.env` :** Les variables ne sont à définir que sous Linux (UID/GID). Elles sont commentées par défaut.
 
-Exemple : 
-```
+```env
 USER_NAME=jmalki
 USER_ID=1000
 GROUP_NAME=jmalki
 GROUP_ID=1000
 ```
 
-### Fichier .gitignore
-Ce fichier déclare tous les artefacts du projet qui ne doivent pas être poussés dans le repository gitlab distant. 
+---
 
-### dossier build 
+## Architecture du projet
 
-#### database
-On utilise une base de données de type `mariadb-12`.     
-L'image docker se trouve dans la registry de l'IUT.    
-On ajoute un fichier de configuration.    
+### Entités
 
-Le Dockerfile : 
 ```
-FROM forge-registry.iut-larochelle.fr/mariadb/mariadb-10.10.2
-COPY ./build/database/myconf.cnf /etc/mysql/conf.d/.
+Batiment  1──N  Etage  1──N  Salle  1──N  SystemeAcquisition
+                                │
+                        ┌───────┼───────┐
+                        ▼       ▼       ▼
+                     Alerte  Demande  Donnees
+
+SeuilsSalle → seuils globaux ou par salle
+User → authentification CM
 ```
 
-#### nginx 
-On utilise un serveur web de type `nginx-1.28`.     
-L'image docker se trouve dans la registry de l'IUT.    
-On ajoute un fichier de configuration du host qui permet l'accès à notre application.     
-Dans le conteneur, on crée le dossier `/app` qui va contenir le code source de notre application.     
+| Entité | Attributs clés |
+|--------|---------------|
+| **Batiment** | `nom_batiment`, `nombre_etage`, `nombre_salle`, `adresse`, `ville`, `codePostal`, `etages: Collection<Etage>` |
+| **Etage** | `numero_etage`, `nombre_salle`, `batiment: Batiment`, `salles: Collection<Salle>` |
+| **Salle** | `nomSalle`, `nombreFenetre`, `exposition`, `dbname`, `etage: Etage`, `systemesAcquisition`, `demandes`, `alertes` |
+| **SystemeAcquisition** | `nomSa`, `etat`, `date_creation`, `salle: Salle`, `demandes` |
+| **Donnees** | `nom`, `valeur`, `dateCapture`, `description`, `salle: Salle`, `systemeAcquisition: SA` |
+| **Alerte** | `nomCapteur`, `valeur: float`, `criticite`, `dateCapture`, `tendance`, `salle: Salle` |
+| **SeuilsSalle** | `temperatureOptimaleMin/Max`, `humiditeOptimaleMin/Max`, `co2OptimalMin/Max` |
+| **Demande** | `typeDemande`, `dateDemande`, `statut`, `salle: Salle`, `systemeAcquisition: SA` |
+| **User** | `email`, `roles`, `password`, `nom`, `prenom`, `createdAt`, `updatedAt`, `resetToken`, `resetTokenExpiresAt` |
 
+---
 
-#### api 
-Projet Api-Platform pour le backend 
+### Backend — `sae4api/`
 
-#### sae4app
-Projet react pour le fontend 
+```
+sae4api/src/
+├── Controller/
+│   ├── AuthController.php                ← login, logout, forgot-password
+│   ├── DashboardController.php           ← stats globales CM
+│   └── MeteoController.php               ← proxy API météo externe
+│
+├── Entity/
+│   ├── Batiment.php
+│   ├── Etage.php
+│   ├── Salle.php
+│   ├── SystemeAcquisition.php
+│   ├── Donnees.php
+│   ├── Alerte.php
+│   ├── SeuilsSalle.php
+│   ├── Demande.php
+│   └── User.php
+│
+├── Repository/
+│   ├── BatimentRepository.php
+│   ├── EtageRepository.php
+│   ├── SalleRepository.php
+│   ├── SystemeAcquisitionRepository.php
+│   ├── DonneesRepository.php
+│   ├── AlerteRepository.php
+│   ├── SeuilsSalleRepository.php
+│   ├── DemandeRepository.php
+│   └── UserRepository.php
+│
+├── Service/
+│   ├── AlerteService.php                 ← Compare Donnees vs SeuilsSalle → crée/met à jour les Alertes
+│   ├── CriticiteService.php              ← Calcule criticité (rouge/orange/vert) bidirectionnelle
+│   ├── ConseilService.php                ← Génère les conseils adaptés
+│   ├── DemandeService.php                ← Création + changement de statut des demandes
+│   ├── SeuilsService.php                 ← CRUD SeuilsSalle + validation min < max
+│   ├── TendanceService.php               ← Calcule tendance (hausse/baisse/stable)
+│   └── MeteoService.php                  ← Appel API météo + cache
+│
+├── EventHandler/
+│   ├── DonneesReceivedHandler.php        ← Réception données SAE → AlerteService
+│   └── AlerteResolvedHandler.php         ← Données normales → résolution alerte
+│
+├── State/
+│   ├── Provider/
+│   │   ├── AlerteProvider.php            ← Filtrage alertes
+│   │   ├── DonneesProvider.php           ← Données temps réel
+│   │   ├── SeuilsSalleProvider.php       ← Seuils courants
+│   │   └── DemandeProvider.php           ← Demandes filtrées
+│   └── Processor/
+│       ├── DemandeProcessor.php          ← Validation conseil (usager ou CM)
+│       └── SeuilsUpdateProcessor.php     ← Mise à jour seuils + recalcul alertes
+│
+└── DataFixtures/
+    ├── BatimentFixtures.php
+    ├── EtageFixtures.php
+    ├── SalleFixtures.php
+    ├── SystemeAcquisitionFixtures.php
+    ├── SeuilsSalleFixtures.php
+    ├── DonneesFixtures.php
+    ├── AlerteFixtures.php
+    ├── DemandeFixtures.php
+    └── UserFixtures.php
+```
 
+---
 
+### Frontend — `sae4app/`
 
+```
+sae4app/src/
+├── main.jsx
+├── App.jsx
+├── index.css                              ← Variables CSS + thème vert
+│
+├── api/
+│   ├── axiosConfig.js                     ← Axios instance (baseURL, JWT interceptor)
+│   ├── batimentApi.js                     ← getBatiments(), getEtages(), getSalles()
+│   ├── donneesApi.js                      ← getDonnees(salleId)
+│   ├── alerteApi.js                       ← getAlertes(filtres)
+│   ├── demandeApi.js                      ← getDemandes(), createDemande(), updateDemande()
+│   ├── seuilApi.js                        ← getSeuils(), updateSeuil()
+│   ├── authApi.js                         ← login(), logout(), forgotPassword()
+│   ├── meteoApi.js                        ← getMeteo()
+│   └── dashboardApi.js                    ← getResume()
+│
+├── contexts/
+│   ├── AuthContext.jsx                    ← isAuthenticated, user, login(), logout()
+│   └── AlerteContext.jsx                  ← alertes, filtres, refreshAlertes()
+│
+├── hooks/
+│   ├── useAlertes.js
+│   ├── useDonneesTempsReel.js
+│   ├── useDemandes.js
+│   ├── useMeteo.js
+│   └── useSeuils.js
+│
+├── components/
+│   ├── layout/
+│   │   ├── BottomNav.jsx                  ← Nav basse (adaptée selon auth)
+│   │   ├── Sidebar.jsx                    ← Drawer hamburger ☰
+│   │   ├── Header.jsx                     ← Header + hamburger + titre
+│   │   └── ProtectedRoute.jsx             ← Redirection si non CM
+│   │
+│   ├── alertes/
+│   │   ├── AlerteCard.jsx                 ← Carte alerte complète
+│   │   ├── AlerteList.jsx                 ← Liste filtrée
+│   │   ├── FilterBar.jsx                  ← Filtres (criticité, type, bâtiment, étage, statut, tri)
+│   │   ├── TendanceBadge.jsx              ← ↑ hausse / ↓ baisse / → stable
+│   │   └── CriticiteBadge.jsx             ← Pastille rouge/orange/vert
+│   │
+│   ├── demandes/
+│   │   ├── DemandeButton.jsx              ← "J'applique le conseil"
+│   │   ├── DemandeList.jsx                ← Historique des demandes
+│   │   └── DemandeTimeline.jsx            ← Timeline verticale
+│   │
+│   ├── dashboard/
+│   │   ├── SalleSelector.jsx              ← Dropdowns chaînés bâtiment → étage → salle
+│   │   ├── GaugeChart.jsx                 ← Jauge demi-circulaire bidirectionnelle
+│   │   ├── DonneesTempsReel.jsx           ← 3 jauges (temp, humidité, CO2)
+│   │   ├── AlertesCritiquesWidget.jsx     ← Top alertes critiques
+│   │   └── MeteoWidget.jsx                ← Météo La Rochelle
+│   │
+│   ├── seuils/
+│   │   ├── SeuilCard.jsx                  ← Carte indicateur + barre visuelle
+│   │   ├── SeuilBar.jsx                   ← Barre 🔴🟠🟢🟠🔴 ou 🟢🟠🔴
+│   │   └── NumberInput.jsx                ← Champ numérique +/-
+│   │
+│   └── ui/
+│       ├── ConfirmModal.jsx
+│       ├── Toast.jsx
+│       ├── Loader.jsx
+│       └── EmptyState.jsx
+│
+├── pages/
+│   ├── Accueil.jsx                        ← Présentation + CTA "Voir les alertes"
+│   ├── AlertesPublic.jsx                  ← Alertes usagers (persistantes)
+│   ├── Login.jsx                          ← Connexion CM
+│   ├── Dashboard.jsx                      ← Dashboard CM
+│   ├── CmAlertes.jsx                      ← Alertes CM (résolues disparaissent)
+│   └── Seuils.jsx                         ← Paramétrage seuils
+│
+└── utils/
+    ├── criticiteUtils.js
+    ├── tendanceUtils.js
+    └── dateUtils.js
+```
 
+---
 
-# Organisation Git
+### Endpoints API
 
-## 1. Convention de branches : Gitflow simplifié
+| Méthode | Route | Description | Accès |
+|---------|-------|-------------|-------|
+| `GET` | `/api/batiments` | Liste des bâtiments | Public |
+| `GET` | `/api/batiments/{id}/etages` | Étages d'un bâtiment | Public |
+| `GET` | `/api/etages/{id}/salles` | Salles d'un étage | Public |
+| `GET` | `/api/salles/{id}` | Détail d'une salle | Public |
+| `GET` | `/api/salles/{id}/donnees` | Données capteurs d'une salle | Public |
+| `POST` | `/api/donnees` | Réception données du SAE | Interne |
+| `GET` | `/api/alertes` | Alertes filtrées | Public |
+| `GET` | `/api/alertes/{id}` | Détail d'une alerte | Public |
+| `GET` | `/api/demandes` | Liste des demandes | Public |
+| `POST` | `/api/demandes` | Créer une demande (appliquer conseil) | Public |
+| `PUT` | `/api/demandes/{id}` | Modifier statut d'une demande | CM |
+| `POST` | `/api/login` | Connexion | Public |
+| `POST` | `/api/logout` | Déconnexion | CM |
+| `POST` | `/api/forgot-password` | Mot de passe oublié | Public |
+| `GET` | `/api/cm/resume` | Stats dashboard | CM |
+| `GET` | `/api/seuils-salle` | Liste des seuils | CM |
+| `PUT` | `/api/seuils-salle/{id}` | Modifier un seuil | CM |
+| `GET` | `/api/meteo` | Météo La Rochelle | Public |
 
-Nous utilisons un modèle de branches inspiré de **Gitflow** pour organiser notre travail.
+---
 
-### Branches principales
+### Routes React
+
+```jsx
+<Routes>
+  {/* Publiques */}
+  <Route path="/" element={<Accueil />} />
+  <Route path="/alertes" element={<AlertesPublic />} />
+  <Route path="/login" element={<Login />} />
+
+  {/* CM (protégées) */}
+  <Route path="/cm/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+  <Route path="/cm/alertes" element={<ProtectedRoute><CmAlertes /></ProtectedRoute>} />
+  <Route path="/cm/seuils" element={<ProtectedRoute><Seuils /></ProtectedRoute>} />
+</Routes>
+```
+
+**Navigation usager :** Accueil | Alertes  
+**Navigation CM :** Dashboard | Alertes | Seuils | Profil
+
+---
+
+## Flux de données
+
+```
+Capteurs IoT (SAE)
+       │
+       ▼  POST /api/donnees
+DonneesReceivedHandler
+       │
+       ├──▶ TendanceService         (hausse / baisse / stable)
+       │
+       ▼
+AlerteService
+       ├── SeuilsService            (récupère SeuilsSalle)
+       ├── CriticiteService         (rouge / orange / vert)
+       └── ConseilService           (génère le conseil adapté)
+       │
+       ▼
+Alerte créée / mise à jour en BDD
+       │
+       ▼
+Frontend (polling GET /api/alertes)
+       │
+       ▼
+Usager ou CM clique "J'applique le conseil"
+       │
+       ▼  POST /api/demandes
+Demande créée (statut: "en_cours")
+       │
+       ▼  PUT /api/demandes/{id}    (CM uniquement)
+Demande traitée (statut: "traitee")
+```
+
+---
+
+## Organisation Git
+
+### Convention de branches
+
+Modèle **Gitflow simplifié** :
 
 | Branche | Rôle |
 |---------|------|
-| `main` | Code **stabilisé et déployé** en production. On ne push jamais directement dessus. |
-| `develop` | Branche principale de développement. On y fusionne toutes les features une fois validées. |
-
-### Branches temporaires
-
-| Branche | Rôle | Exemple |
-|---------|------|---------|
-| `feature/<nom>` | Développement d'une nouvelle fonctionnalité. On y fait également les tests. | `feature/login-page` |
-| `bugfix/<nom>` | Correction d'un bug identifié sur `develop`. | `bugfix/navbar-responsive` |
-| `hotfix/<nom>` | Correction **rapide** d'un bug directement sur `main` (production). | `hotfix/fix-crash-home` |
-
-### Workflow général
+| `main` | Code stabilisé, déployé. Jamais de push direct. |
+| `develop` | Branche de développement principale. |
+| `feature/<nom>` | Nouvelle fonctionnalité (ex: `feature/login-page`) |
+| `bugfix/<nom>` | Correction de bug sur `develop` (ex: `bugfix/navbar-responsive`) |
+| `hotfix/<nom>` | Correction urgente sur `main` (ex: `hotfix/fix-crash-home`) |
 
 ```
-main ← develop ← feature/mon-feature
-         develop ← bugfix/mon-fix
+main ← develop ← feature/ma-feature
+                ← bugfix/mon-fix
 main ← hotfix/mon-hotfix
 ```
 
-1. Créer sa branche `feature/` ou `bugfix/` à partir de `develop`.
-2. Travailler et commiter dessus.
-3. Ouvrir une **Merge Request** vers `develop` une fois terminé.
-4. Après review et merge, supprimer la branche.
+### Étiquettes (labels)
 
----
+| Label | Usage |
+|-------|-------|
+| `feature` | Nouvelle fonctionnalité |
+| `bugfix` | Correction de bug |
+| `hotfix` | Correction urgente |
+| `en cours` | Travail en cours |
+| `à review` | Prêt pour relecture |
+| `validé` | Approuvé, prêt à merger |
 
-## 2. Étiquettes (Labels) sur les branches
+### Conventions de commit
 
-Chaque branche doit être associée à une **étiquette** pour faciliter le suivi et l'organisation du projet. Appliquez les labels correspondants lors de la création de vos Merge Requests :
+Format : `type(scope): message à l'impératif, en français`
 
-| Étiquette | Utilisation |
-|-----------|-------------|
-| `feature` | Nouvelle fonctionnalité en cours de développement |
-| `bugfix` | Correction de bug sur `develop` |
-| `hotfix` | Correction urgente sur `main` |
-| `en cours` | Travail en cours, pas encore prêt pour review |
-| `à review` | Prêt à être relu par un autre membre |
-| `validé` | Relu et approuvé, prêt à être mergé |
+| Type | Usage | Exemple |
+|------|-------|---------|
+| `feat` | Nouvelle fonctionnalité | `feat(alertes): ajouter le filtre par criticité` |
+| `fix` | Correction de bug | `fix(api): gestion réponse vide sur /donnees` |
+| `docs` | Documentation | `docs(readme): mise à jour architecture` |
+| `style` | CSS, indentation | `style(header): ajuster le padding mobile` |
+| `refactor` | Réécriture sans ajout | `refactor(auth): simplifier logique login` |
+| `test` | Tests | `test(api): ajouter cas erreur seuils` |
+| `chore` | Tâche technique | `chore(deps): mise à jour dépendances npm` |
 
-Pensez à **mettre à jour l'étiquette** au fur et à mesure de l'avancement (ex : `en cours` → `à review` → `validé`).
+### Merge Requests
 
----
-
-## 3. Conventions de commit
-
-Tous les messages de commit doivent suivre le format suivant :
-
-```
-type(scope): message
-```
-
-### Détail du format
-
-- **`type`** — Nature du changement (voir tableau ci-dessous)
-- **`scope`** *(optionnel)* — Partie du projet / fichier concerné (ex : `index.html.twig`, `Repository.php`)
-- **`message`** — Description courte, **à l'impératif**, claire et concise. **En français.**
-
-### Types de commit
-
-| Type | Quand l'utiliser | Exemple |
-|------|-----------------|---------|
-| `feat` | Nouvelle fonctionnalité | `feat(ui): ajout dark mode toggle` |
-| `fix` | Correction d'un bug | `fix(api): gestion réponse vide` |
-| `docs` | Documentation modifiée | `docs(readme): mise à jour guide install` |
-| `style` | Changement visuel, indentation, CSS | `style(header): ajuster le padding` |
-| `refactor` | Réécriture sans ajout de fonctionnalité | `refactor(auth): simplifier logique login` |
-| `test` | Ajout ou modification de tests | `test(api): ajouter cas erreur manquant` |
-| `chore` | Tâche technique sans impact direct | `chore(deps): mise à jour dépendances` |
-
-### Exemples concrets
-
-```bash
-# Kolan vient de finir la fonctionnalité "Consulter la page d'accueil"
-# Fichiers modifiés : pageAccueil.html.twig et pageAccueil.css
-git commit -m "feat(pageAccueil.html.twig/pageAccueil.css): consulter la page d'accueil"
-
-# Modification du style d'un fichier
-git commit -m "style(index.html.twig): modification couleur arrière plan"
-
-# Correction d'un bug
-git commit -m "fix(navbar): corriger l'affichage responsive"
-```
-
----
-
-## 4. Merge Requests (MR)
-
-Chaque membre de l'équipe doit respecter les règles suivantes :
-
-- **Créer une MR** vers `develop` à la fin de chaque feature ou bugfix.
-- **Décrire clairement** ce que fait la MR (contexte, changements, tests effectués).
-- **Ajouter les étiquettes** correspondantes à la MR.
-- **Au moins une relecture** par un autre membre de l'équipe avant le merge.
-- **Relire les MR des autres** pour comprendre le travail de chacun et maintenir la cohérence du code.
-
-### Bonnes pratiques MR
-
-- Garder les MR **courtes et ciblées** (une fonctionnalité = une MR).
-- Répondre aux commentaires de review rapidement.
-- Ne jamais merge sa propre MR sans validation.
-
----
-
-## Récapitulatif rapide
-
-```
-Branche :   feature/nom-de-la-feature
-Labels  :   feature → en cours → à review → validé
-Commit  :   feat(scope): description à l'impératif en français
-MR      :   vers develop → étiquettes → review obligatoire → merge
-```
+- Créer une MR vers `develop` à la fin de chaque feature/bugfix.
+- Décrire clairement le contexte, les changements et les tests effectués.
+- Ajouter les labels correspondants.
+- Au moins **une relecture** par un autre membre avant le merge.
+- Ne jamais merger sa propre MR sans validation.
+- Garder les MR courtes et ciblées : une fonctionnalité = une MR.
