@@ -31,7 +31,7 @@ const headerStyle = {
   backgroundColor: '#163E2B', 
   display: 'flex',          
   justifycontent: 'space-between', 
-  alignItems: 'center',       // Eduard mange mes couilles à pas regarder les MR gros chien
+  alignItems: 'center',      
   padding: '10px 15px',   
   height: '60px',      
   color: 'white'            
